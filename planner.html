@@ -320,7 +320,7 @@ function gOn(d){const D0=pd(d),D1=pd(add(d,1));return GCAL.flatMap(x=>{
   const a=new Date(x.s),b=new Date(x.e);if(!(a<D1&&b>D0))return[];const s0=a<D0?D0:a,e0=b>D1?D1:b;
   return[{t:x.t,s:s0.getHours()+s0.getMinutes()/60,e:e0>=D1?24:e0.getHours()+e0.getMinutes()/60,g:1}]})}
 function evsOn(d){const wd=pd(d).getDay();return D.events.filter(e=>e.rep?e.wd===wd:e.date===d)}
-const SEA=[['🌊','#cdeefa','#3ba9d1'],['🐬','#d4e9fc','#4f9ee0'],['🐋','#d9e3fb','#5b82d8'],['🐢','#cdf1e6','#3aae92'],['🦈','#dbe9f0','#5d93ab'],['🐳','#c9f2f2','#2fb3b6'],['🐚','#e0f4fb','#62b8d6'],['🫧','#e3f3fb','#7fb6dc']];
+const SEA=[['🫧','#dcf2fb','#5cb8de']];
 const sea=t=>{let h=0;for(const ch of String(t))h=(h*31+ch.codePointAt(0))>>>0;return SEA[h%SEA.length]};
 const seaSt=t=>{const z=sea(t);return `--sb:${z[1]};--sd:${z[2]}`};
 const fmtT=h=>`${Math.floor(h)}:${pad(Math.round(h%1*60))}`;
