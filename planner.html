@@ -285,7 +285,7 @@ body[data-tab=ex] .pv{display:none}body:not([data-tab=ex]) .wv{display:none}
         <input class="field" id="exN" placeholder="Note (e.g. 5 km, legs day)" aria-label="Note" autocomplete="off" style="flex:2;min-width:160px">
         <button class="btn">Save</button>
       </form>
-      <p class="sub" style="margin:8px 0 0">Workouts you tick in the planner’s To-do or timeline land here too.</p>
+      <p class="sub" style="margin:8px 0 0">Workouts you tick in the planner’s To-do or timeline land here too. ⌚ Apple Watch workouts arrive by themselves through the iPhone Shortcut.</p>
     </section>
     <section class="glass" aria-labelledby="exc-h">
       <div class="hd"><h2 id="exc-h">📈 Last 12 weeks</h2><span class="sub">minutes per week</span></div>
@@ -376,6 +376,7 @@ function gOn(d){const D0=pd(d),D1=pd(add(d,1));return GCAL.flatMap(x=>{
   return[{t:x.t,s:s0.getHours()+s0.getMinutes()/60,e:e0>=D1?24:e0.getHours()+e0.getMinutes()/60,g:1}]})}
 function evsOn(d){const wd=pd(d).getDay();return D.events.filter(e=>e.rep?e.wd===wd:e.date===d)}
 const EXT=[['Run','🏃'],['Gym','🏋️'],['Walk','🚶'],['Yoga · Pilates','🧘'],['Swim','🏊'],['Cycle','🚴'],['Surf','🏄'],['Dive','🤿'],['Other','💪']],EXC='#ffeaa0';
+const exMap=t=>{const s=(t||'').toLowerCase();return /run|달리|러닝/.test(s)?'Run':/walk|hik|걷|하이킹/.test(s)?'Walk':/swim|수영/.test(s)?'Swim':/cycl|bik|자전거|사이클/.test(s)?'Cycle':/yoga|pilates|요가|필라테스/.test(s)?'Yoga · Pilates':/strength|functional|weight|hiit|core|근력|웨이트|기능성|코어/.test(s)?'Gym':/surf|서핑/.test(s)?'Surf':/div|다이빙/.test(s)?'Dive':'Other'};
 const exE=k=>(EXT.find(x=>x[0]===k)||EXT[0])[1];
 let addKind='td';
 const SEA=[['🫧','#dcf2fb','#5cb8de']];
@@ -431,6 +432,7 @@ function overslept(){
 }
 function exLog(){const o=[];
   (D.exLog||[]).forEach(x=>o.push({...x,src:'log'}));
+  (GBOOT.health||[]).forEach(x=>o.push({d:x.d,t:x.t,ex:exMap(x.t),min:x.min,kcal:x.kcal,src:'watch'}));
   for(const[d,L] of Object.entries(D.days))(L.todo||[]).forEach(x=>{if(x.kind==='ex'&&x.done)o.push({d,t:x.t,ex:x.ex,min:x.min||30,src:'todo'})});
   D.events.forEach(v=>{if(v.kind==='ex'&&v.done&&!v.rep)o.push({d:v.date,t:v.t,ex:v.ex,min:Math.round((v.e-v.s)*60),src:'tt'})});
   return o.sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0)}
@@ -446,7 +448,7 @@ function renderEx(t){
   const ty={};L.forEach(x=>ty[x.ex||'Other']=(ty[x.ex||'Other']||0)+x.min);const tmx=Math.max(1,...Object.values(ty));
   $('exTypes').innerHTML=Object.keys(ty).length?Object.entries(ty).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="exty"><span>${exE(k)} ${esc(k)}</span><i style="width:${v/tmx*100}%"></i><span class="sub">${v} min</span></div>`).join(''):'<p class="sub">Nothing yet.</p>';
   const IN=['','🫧','🌊','🔥'];
-  $('exList').innerHTML=L.length?L.slice(0,60).map(x=>`<li class="it" style="font-size:14px"><span class="t">${exE(x.ex)} <b>${esc(x.t||x.ex)}</b> · ${x.min} min ${x.i?IN[x.i]:''}${x.n?` <span class="sub">${esc(x.n)}</span>`:''}${x.src!=='log'?' <span class="tag">from planner</span>':''}</span><span class="sub">${MON[pd(x.d).getMonth()]} ${pd(x.d).getDate()}</span>${x.src==='log'?`<button class="x" data-act="exdel" data-id="${x.id}" aria-label="Delete">✕</button>`:''}</li>`).join(''):'<li class="sub">Log a workout above, or tick a 🐬 Workout in the planner.</li>';
+  $('exList').innerHTML=L.length?L.slice(0,60).map(x=>`<li class="it" style="font-size:14px"><span class="t">${exE(x.ex)} <b>${esc(x.t||x.ex)}</b> · ${x.min} min ${x.i?IN[x.i]:''}${x.n?` <span class="sub">${esc(x.n)}</span>`:''}${x.kcal?` · ${x.kcal} kcal`:''}${x.src==='watch'?' <span class="tag">⌚ Watch</span>':x.src!=='log'?' <span class="tag">from planner</span>':''}</span><span class="sub">${MON[pd(x.d).getMonth()]} ${pd(x.d).getDate()}</span>${x.src==='log'?`<button class="x" data-act="exdel" data-id="${x.id}" aria-label="Delete">✕</button>`:''}</li>`).join(''):'<li class="sub">Log a workout above, or tick a 🐬 Workout in the planner.</li>';
 }
 function renderWheel(){
   const W=D.wheel,n=AREAS.length,cx=150,cy=150,R=108;
