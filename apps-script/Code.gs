@@ -1,4 +1,4 @@
-// 2027 planner – loads the planner page from GitHub, fills in Google Calendar events.
+// 2027 planner – the page loads the planner from GitHub (no extra permission), with Google Calendar events.
 // Paste this whole file into Code.gs once. Later planner changes come from GitHub by themselves.
 // Deploy > Manage deployments > edit > New version. Who has access: Anyone.
 var SRC = 'https://raw.githubusercontent.com/woody0214-source/planner-2027/main/planner.html';
@@ -26,17 +26,6 @@ function getEvents() {
   return { at: new Date().toISOString(), events: out };
 }
 
-function plannerHtml() {
-  var cache = CacheService.getScriptCache();
-  var html = cache.get('planner');
-  if (html) return html;
-  var res = UrlFetchApp.fetch(SRC + '?t=' + Date.now(), { muteHttpExceptions: true });
-  if (res.getResponseCode() !== 200) throw new Error('Could not load the planner from GitHub (' + res.getResponseCode() + ')');
-  html = res.getContentText();
-  try { cache.put('planner', html, 300); } catch (e) {}
-  return html;
-}
-
 function doGet(e) {
   var p = (e && e.parameter) || {};
   if (p.json || p.callback) {
@@ -46,7 +35,13 @@ function doGet(e) {
     return ContentService.createTextOutput(body).setMimeType(ContentService.MimeType.JSON);
   }
   var boot = JSON.stringify(getEvents()).replace(/</g, '\\u003c');
-  return HtmlService.createHtmlOutput(plannerHtml().replace('<?!= boot ?>', function () { return boot; }))
+  var shell = '<!DOCTYPE html><html><head><meta charset="utf-8"></head><body style="margin:0;background:#8fd3d4;font:15px system-ui;color:#063a41">'
+    + '<p id="w" style="padding:24px">🫧 Loading…</p><script>var BOOT=' + boot + ';'
+    + 'fetch(' + JSON.stringify(SRC) + '+"?t="+Date.now()).then(function(r){if(!r.ok)throw new Error(r.status);return r.text()})'
+    + '.then(function(h){h=h.replace("<?!= boot ?>",function(){return JSON.stringify(BOOT).replace(/</g,"\\u003c")});document.open();document.write(h);document.close()})'
+    + '.catch(function(e){document.getElementById("w").textContent="Could not load the planner ("+e.message+"). Try again in a minute."})'
+    + '<\/script></body></html>';
+  return HtmlService.createHtmlOutput(shell)
     .setTitle('2027')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
