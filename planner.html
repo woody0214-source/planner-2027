@@ -52,7 +52,7 @@ input,select,textarea{font:inherit;font-size:16px;color:inherit}
 .x:hover{background:var(--glass2)}
 .add{display:flex;gap:6px;margin-top:8px}
 /* water */
-.cups{display:flex;gap:6px;flex-wrap:wrap}
+.cups{display:flex;gap:4px;flex-wrap:wrap}.cups .cup{width:24px;height:38px}
 .cup{width:30px;height:44px;border-radius:4px 4px 10px 10px;border:2px solid rgba(255,255,255,.9);background:rgba(255,255,255,.25);position:relative;overflow:hidden}
 .cup.on::after{content:"";position:absolute;inset:22% 0 0;background:linear-gradient(180deg,#bff1f3,#2fa3b1)}
 /* timetable */
@@ -124,6 +124,24 @@ textarea.field{min-height:70px;font-size:13px;resize:vertical}
 .rs{position:absolute;left:0;right:0;bottom:0;height:12px;cursor:ns-resize;touch-action:none}
 .rs::after{content:"";position:absolute;left:50%;bottom:3px;width:26px;height:4px;margin-left:-13px;border-radius:2px;background:rgba(6,58,65,.3)}
 @media(max-width:760px){.dayw{grid-template-columns:minmax(0,1fr)}.tray{position:static}}
+.tabs{display:flex;gap:6px;background:rgba(255,255,255,.35);padding:4px;border-radius:999px;backdrop-filter:blur(8px)}
+.tabs button{min-height:36px;padding:0 16px;border-radius:999px;background:transparent;font-weight:600}
+.tabs button[aria-selected=true]{background:linear-gradient(180deg,#fff,#d8f6f7);box-shadow:0 2px 8px rgba(6,58,65,.15)}
+body[data-tab=ex] .pv{display:none}body:not([data-tab=ex]) .wv{display:none}
+.wv{grid-column:1/-1;display:grid;gap:14px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.exstats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.exstats>div{background:rgba(255,255,255,.4);border-radius:14px;padding:10px 12px}
+.exform{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.exform .field{width:auto;flex:1;min-width:110px}
+.exty{display:grid;grid-template-columns:7.5em minmax(0,1fr) 4.5em;gap:8px;align-items:center;font-size:13px;margin:4px 0}
+.exty i{display:block;height:10px;border-radius:6px;background:linear-gradient(90deg,#ffe08a,#f0b429)}
+@media(max-width:760px){.wv{grid-template-columns:minmax(0,1fr)}}
+.kinds{display:flex;gap:4px;margin-top:8px}
+.kinds button{min-height:32px;padding:0 10px;border-radius:999px;background:var(--glass);font-size:13px}
+.kinds button[aria-pressed=true]{background:linear-gradient(180deg,#a9e6e8,#5fbfc8);font-weight:700}
+.kinds button.exk[aria-pressed=true]{background:linear-gradient(180deg,#fff0b8,#f5c84c)}
+.exrow{display:none;gap:6px;margin-top:6px}.exrow.on{display:flex}
+.it.exi{background:rgba(255,234,160,.5);border-left:3px solid #f0b429;padding-left:2px}
+.exch rect{fill:#f5c84c}.exch rect.z{fill:rgba(6,58,65,.08)}.exch rect.td{stroke:#063a41;stroke-width:1}
 .allday{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px}
 .msg{margin-top:10px;padding:10px 14px;border-radius:14px;background:var(--glass2);font-size:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .msg[hidden]{display:none}
@@ -148,11 +166,12 @@ textarea.field{min-height:70px;font-size:13px;resize:vertical}
 <div class="wrap">
   <header class="top">
     <div><h1>2027</h1><p class="sub" id="today"></p></div>
+    <nav class="tabs" role="tablist" aria-label="Pages"><button role="tab" data-act="tab" data-v="pl" aria-selected="true">🌊 Planner</button><button role="tab" data-act="tab" data-v="ex" aria-selected="false">🐬 Workout</button></nav>
     <div class="row"><span class="pill" id="dday"></span><span class="status" id="status"></span></div>
   </header>
 
   <!-- LEFT -->
-  <div class="col">
+  <div class="col pv">
     <section class="glass" aria-labelledby="sl-h">
       <div class="hd"><h2 id="sl-h">😴 Sleep</h2><span><b class="big" id="sleepN">7</b> h</span></div>
       <svg class="gauge" id="gauge" viewBox="0 0 220 130" role="img" aria-label="Sleep gauge"></svg>
@@ -171,7 +190,7 @@ textarea.field{min-height:70px;font-size:13px;resize:vertical}
   </div>
 
   <!-- CENTER -->
-  <div class="col center">
+  <div class="col center pv">
     <section class="glass" aria-labelledby="mo-h">
       <div class="hd"><h2 id="mo-h">🌊 Calendar</h2>
         <div class="row"><button class="rnd" style="width:34px;height:34px;font-size:16px" data-act="mo" data-v="-1" aria-label="Previous month">‹</button><b id="moLabel" style="font-size:15px;min-width:7em;text-align:center"></b><button class="rnd" style="width:34px;height:34px;font-size:16px" data-act="mo" data-v="1" aria-label="Next month">›</button></div></div>
@@ -187,7 +206,9 @@ textarea.field{min-height:70px;font-size:13px;resize:vertical}
         <div class="tray">
           <h3>📝 To-do <span class="sub" id="tdN" style="display:inline"></span></h3>
           <ul class="list" id="todo"></ul>
+          <div class="kinds" role="group" aria-label="Type"><button type="button" data-act="kind" data-v="td" aria-pressed="true">📝 To-do</button><button type="button" class="exk" data-act="kind" data-v="ex" aria-pressed="false">🐬 Workout</button></div>
           <form class="add" id="todoAdd"><input class="field" id="todoIn" placeholder="Add a to-do" aria-label="Add a to-do" autocomplete="off"><button class="btn">Add</button></form>
+          <div class="exrow" id="exRow"><select class="field" id="exType" aria-label="Workout type" style="flex:1"></select><input class="field" id="exMinIn" type="number" min="5" max="300" step="5" value="30" aria-label="Minutes" style="width:76px"><span class="sub" style="align-self:center">min</span></div>
           <p class="sub" style="margin-top:8px">Drag ⠿ onto the timeline to plan it (30 min). Unfinished to-dos move to the next day by themselves.</p>
         </div>
         <div><div class="allday" id="allday"></div><div class="dayv" id="dayv"></div></div>
@@ -220,15 +241,15 @@ textarea.field{min-height:70px;font-size:13px;resize:vertical}
   </div>
 
   <!-- RIGHT -->
-  <div class="col">
+  <div class="col pv">
     <section class="glass" aria-labelledby="sp-h">
       <div class="hd"><h2 id="sp-h">💊 Supplements</h2></div>
       <ul class="list" id="supp"></ul>
       <form class="add" id="suppAdd"><input class="field" id="suppIn" placeholder="Add a supplement" aria-label="Add a supplement" autocomplete="off"><button class="btn g">Add</button></form>
     </section>
     <section class="glass" aria-labelledby="wt-h">
-      <div class="hd"><h2 id="wt-h">💧 Water</h2><span><b class="big" id="cupN">0</b> / <span id="cupG"></span> cups</span></div>
-      <div class="cups" id="cups"></div>
+      <div class="hd"><h2 id="wt-h">💧 Water</h2><span><b class="big" id="cupN">0</b> / <span id="cupG"></span> L</span></div>
+      <div class="cups" id="cups"></div><p class="sub" style="margin:6px 0 0">One cup = 250 ml · 2 cups = one 500 ml bottle</p>
       <div class="row" style="margin-top:8px;font-size:13px;color:var(--soft)">Goal <button class="x" data-act="cupg" data-v="-1" aria-label="One cup less">−</button><button class="x" data-act="cupg" data-v="1" aria-label="One cup more">+</button></div>
     </section>
     <section class="glass" aria-labelledby="mv-h">
@@ -241,6 +262,40 @@ textarea.field{min-height:70px;font-size:13px;resize:vertical}
       <p class="sub" style="margin:0 0 8px">What you write stays on this device. Copy all, then paste it into Import on another device to move everything over.</p>
       <div class="row"><button class="btn g" data-act="copy">Copy all</button><button class="btn g" data-act="openimp">Import</button></div>
       <div id="mvBox" hidden style="margin-top:8px"><textarea class="field" id="mvTxt" aria-label="Data to move"></textarea><div class="row" style="margin-top:6px"><button class="btn" data-act="imp" id="impBtn">Import this</button><span class="status" id="mvMsg"></span></div></div>
+    </section>
+  </div>
+  <!-- WORKOUT PAGE -->
+  <div class="wv">
+    <section class="glass" aria-labelledby="exs-h">
+      <div class="hd"><h2 id="exs-h">🐬 This week</h2><span class="sub" id="exStreak"></span></div>
+      <div class="exstats">
+        <div><b class="big" id="exMin">0</b><span class="sub"> / <span id="exGoalN"></span> min</span><div class="prog"><span id="exBar" style="background:linear-gradient(90deg,#ffe08a,#f0b429)"></span></div><div class="row" style="margin-top:6px;font-size:13px;color:var(--soft)">Weekly goal <button class="x" data-act="exg" data-v="-30" aria-label="30 min less">−</button><button class="x" data-act="exg" data-v="30" aria-label="30 min more">+</button></div></div>
+        <div><b class="big" id="exCnt">0</b><span class="sub"> sessions this week</span></div>
+        <div><b class="big" id="exMon">0</b><span class="sub"> min this month</span></div>
+        <div><b class="big" id="exAll">0</b><span class="sub"> sessions in total</span></div>
+      </div>
+    </section>
+    <section class="glass" aria-labelledby="exa-h">
+      <div class="hd"><h2 id="exa-h">➕ Log a workout</h2></div>
+      <form id="exForm" class="exform">
+        <input class="field" type="date" id="exD" aria-label="Date">
+        <select class="field" id="exT" aria-label="Type"></select>
+        <input class="field" type="number" id="exM" min="5" max="600" step="5" value="30" aria-label="Minutes"><span class="sub">min</span>
+        <select class="field" id="exI" aria-label="How hard"><option value="1">🫧 Easy</option><option value="2" selected>🌊 Medium</option><option value="3">🔥 Hard</option></select>
+        <input class="field" id="exN" placeholder="Note (e.g. 5 km, legs day)" aria-label="Note" autocomplete="off" style="flex:2;min-width:160px">
+        <button class="btn">Save</button>
+      </form>
+      <p class="sub" style="margin:8px 0 0">Workouts you tick in the planner’s To-do or timeline land here too.</p>
+    </section>
+    <section class="glass" aria-labelledby="exc-h">
+      <div class="hd"><h2 id="exc-h">📈 Last 12 weeks</h2><span class="sub">minutes per week</span></div>
+      <svg class="exch" id="exChart" viewBox="0 0 600 150" role="img" aria-label="Workout minutes per week, last 12 weeks" style="width:100%"></svg>
+      <div class="hd" style="margin-top:12px"><h2 id="ext-h">🐚 By type</h2></div>
+      <div id="exTypes"></div>
+    </section>
+    <section class="glass" aria-labelledby="exl-h">
+      <div class="hd"><h2 id="exl-h">🐢 History</h2></div>
+      <ul class="list" id="exList"></ul>
     </section>
   </div>
 </div>
@@ -265,9 +320,9 @@ const MOODS=['🌞','🌊','🌧️','⛈️'];
 
 /* ---------- store (this device) ---------- */
 const KEY='aqua-splash-notion-v1';
-const DEF={events:[],days:{},ten:Array(10).fill(null).map(()=>({t:'',done:false})),wheel:{},supp:['Vitamin D','Omega-3','Probiotics'],cupGoal:6,readGoal:20};
+const DEF={events:[],days:{},ten:Array(10).fill(null).map(()=>({t:'',done:false})),wheel:{},supp:['Vitamin D','Omega-3','Probiotics'],cupGoal:8,readGoal:20};
 let D=structuredClone(DEF),canSave=true;
-try{const raw=localStorage.getItem(KEY);if(raw)D={...DEF,...JSON.parse(raw)};localStorage.setItem(KEY+'-t','1');localStorage.removeItem(KEY+'-t')}catch(e){canSave=false}
+try{const raw=localStorage.getItem(KEY);if(raw)D={...DEF,...JSON.parse(raw)};if(D.bottleV!==2){D.cupGoal=8;D.bottleV=2};localStorage.setItem(KEY+'-t','1');localStorage.removeItem(KEY+'-t')}catch(e){canSave=false}
 function save(){render();if(!canSave)return;try{localStorage.setItem(KEY,JSON.stringify(D));$('status').textContent='🫧 Saved on this device'}catch(e){canSave=false;showSave()}}
 function showSave(){$('status').textContent=canSave?'🫧 Saved on this device':'⚠️ Can’t save here · back up with Move'}
 const day=(d=today())=>(D.days[d]||={});
@@ -291,15 +346,15 @@ function render(){
   $('mood').innerHTML=MOODS.map(m=>`<button data-act="mood" data-v="${m}" aria-pressed="${L.mood===m}">${m}</button>`).join('');
   // todo
   if(!sel)sel=t;const td=(D.days[sel]||{}).todo||[];
-  $('todo').innerHTML=td.length?td.map((x,i)=>`<li class="it ${x.done?'on':''}"><span class="hdl" data-drag="${i}" aria-label="Drag to timeline" title="Drag to timeline">⠿</span><button class="ck" data-act="tdo" data-i="${i}" aria-label="${x.done?'Undo':'Done'}"><span></span></button><span class="t">${esc(x.t)}${x.from?`<span class="tag">↪ ${MON[pd(x.from).getMonth()]} ${pd(x.from).getDate()}</span>`:''}</span><button class="x" data-act="tdd" data-i="${i}" aria-label="Remove">✕</button></li>`).join(''):'<li class="sub" style="padding:6px 2px">Write what you want to do this day.</li>';
+  $('todo').innerHTML=td.length?td.map((x,i)=>`<li class="it ${x.done?'on':''} ${x.kind==='ex'?'exi':''}"><span class="hdl" data-drag="${i}" aria-label="Drag to timeline" title="Drag to timeline">⠿</span><button class="ck" data-act="tdo" data-i="${i}" aria-label="${x.done?'Undo':'Done'}"><span></span></button><span class="t">${x.kind==='ex'?exE(x.ex)+' ':''}${esc(x.t)}${x.kind==='ex'?`<span class="tag">${x.min||30} min</span>`:''}${x.from?`<span class="tag">↪ ${MON[pd(x.from).getMonth()]} ${pd(x.from).getDate()}</span>`:''}</span><button class="x" data-act="tdd" data-i="${i}" aria-label="Remove">✕</button></li>`).join(''):'<li class="sub" style="padding:6px 2px">Write what you want to do this day.</li>';
   $('tdN').textContent=td.length?`${td.filter(x=>x.done).length}/${td.length}`:'';
   // supplements
   const sp=L.supp||[];
   $('supp').innerHTML=D.supp.map((n,i)=>{const on=sp.includes(n);return `<li class="it ${on?'on':''}"><button class="ck" data-act="sp" data-v="${esc(n)}" aria-label="${esc(n)} ${on?'undo':'taken'}"><span></span></button><span class="t">${esc(n)} <span class="sub" style="display:inline">${on?'taken':'not yet'}</span></span><button class="x" data-act="spd" data-i="${i}" aria-label="Remove ${esc(n)}">✕</button></li>`}).join('');
   // water
-  const c=L.cups||0,cg=D.cupGoal||6;$('cupN').textContent=c;$('cupG').textContent=cg;
-  $('cups').innerHTML=Array.from({length:Math.max(cg,c)},(_,i)=>`<button class="cup ${i<c?'on':''}" data-act="cup" data-i="${i}" aria-label="Cup ${i+1}"></button>`).join('');
-  renderTT(t);renderWheel();renderTen();showSave();
+  const c=L.cups||0,cg=D.cupGoal||8;$('cupN').textContent=c/4;$('cupG').textContent=cg/4;
+  $('cups').innerHTML=Array.from({length:Math.max(cg,c)},(_,i)=>`<button class="cup ${i<c?'on':''}" data-act="cup" data-i="${i}" aria-label="Cup ${i+1}, 250 ml"></button>`).join('');
+  renderTT(t);renderWheel();renderTen();renderEx(t);showSave();
 }
 function drawGauge(v){
   const cx=110,cy=115,r=88,a=x=>Math.PI*(1-x/12),p=x=>[cx+r*Math.cos(a(x)),cy-r*Math.sin(a(x))];
@@ -320,6 +375,9 @@ function gOn(d){const D0=pd(d),D1=pd(add(d,1));return GCAL.flatMap(x=>{
   const a=new Date(x.s),b=new Date(x.e);if(!(a<D1&&b>D0))return[];const s0=a<D0?D0:a,e0=b>D1?D1:b;
   return[{t:x.t,s:s0.getHours()+s0.getMinutes()/60,e:e0>=D1?24:e0.getHours()+e0.getMinutes()/60,g:1}]})}
 function evsOn(d){const wd=pd(d).getDay();return D.events.filter(e=>e.rep?e.wd===wd:e.date===d)}
+const EXT=[['Run','🏃'],['Gym','🏋️'],['Walk','🚶'],['Yoga · Pilates','🧘'],['Swim','🏊'],['Cycle','🚴'],['Surf','🏄'],['Dive','🤿'],['Other','💪']],EXC='#ffeaa0';
+const exE=k=>(EXT.find(x=>x[0]===k)||EXT[0])[1];
+let addKind='td';
 const SEA=[['🫧','#dcf2fb','#5cb8de']];
 const sea=t=>{let h=0;for(const ch of String(t))h=(h*31+ch.codePointAt(0))>>>0;return SEA[h%SEA.length]};
 const seaSt=t=>{const z=sea(t);return `--sb:${z[1]};--sd:${z[2]}`};
@@ -332,7 +390,7 @@ function renderMonth(t){
   let h=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(w=>`<div class="wd">${w}</div>`).join('');
   for(let i=0;i<42;i++){const d=add(start,i),dd=pd(d),out=dd.getMonth()!==base.getMonth();
     if(i===35&&out)break;
-    const items=gOn(d).map(x=>({...x,k:x.s??-1})).concat(evsOn(d).map(x=>({t:x.t,s:x.s,c:x.c,k:x.s}))).sort((a,b)=>a.k-b.k);
+    const items=gOn(d).map(x=>({...x,k:x.s??-1})).concat(evsOn(d).map(x=>({t:(x.kind==='ex'?exE(x.ex)+' ':'')+x.t,s:x.s,c:x.c,k:x.s}))).sort((a,b)=>a.k-b.k);
     h+=`<button class="cell ${out?'out':''} ${d===t?'today':''} ${d===sel?'sel':''}" data-act="pick" data-d="${d}" aria-label="${MON[dd.getMonth()]} ${dd.getDate()}"><b>${dd.getDate()}</b>${items.slice(0,3).map(x=>`<span class="chipe ${x.g?'g':''}" style="${x.g?seaSt(x.t):`background:${x.c}`}">${x.g?sea(x.t)[0]+' ':(x.s!=null?fmtT(x.s)+' ':'')}${esc(x.t)}</span>`).join('')}${items.length>3?`<span class="more">+${items.length-3} more</span>`:''}</button>`}
   $('mon').innerHTML=h;
   $('gcNote').textContent=GAS?(gcErr?`🌊 Couldn’t refresh (${gcErr}). Showing events from ${GC_AT}.`:`🌊 Google Calendar live · updated ${GC_AT}`):D.gcUrl?(gcErr?`🌊 Couldn’t sync (${gcErr}). Showing events from ${GC_AT}.`:`🌊 Google Calendar synced ${GC_AT}. It refreshes by itself.`):`🌊 Google Calendar as of ${GC_AT}. Add your calendar link below to keep it in sync.`;if($('gcMsg'))$('gcMsg').textContent=gcErr?'⚠️ '+gcErr:(D.gcUrl?'Synced '+GC_AT:'');if(D.gcUrl&&document.activeElement!==$('gcUrl'))$('gcUrl').value=D.gcUrl;
@@ -349,7 +407,7 @@ function renderDay(t){
   const nw=new Date(),nh=nw.getHours()+nw.getMinutes()/60;
   const st=({s,e,k})=>`top:${(s-H0)*HH+1}px;height:${(e-s)*HH-2}px;left:calc(${k/n*100}% + 3px);width:calc(${100/n}% - 6px);`;
   let col=pos.map(p=>{const x=p.x;return x.own
-    ?`<div class="blk own ${x.done?'dn':''}" role="button" tabindex="0" data-act="ev" data-id="${x.id}" style="${st(p)}background:${x.c}">${x.fixed||x.rep?'📌 ':''}${esc(x.t)}<small>${fmtT(x.s)}–${fmtT(x.e)}</small>${x.td?`<button class="bx dk" data-act="bdone" data-id="${x.id}" aria-label="${x.done?'Not done':'Done'}">${x.done?'↺':'✓'}</button>`:''}<button class="bx del" data-act="bdel" data-id="${x.id}" aria-label="Delete ${esc(x.t)}">✕</button><span class="rs" aria-hidden="true"></span></div>`
+    ?`<div class="blk own ${x.done?'dn':''}" role="button" tabindex="0" data-act="ev" data-id="${x.id}" style="${st(p)}background:${x.c}${x.kind==='ex'?';border-left:4px solid #f0b429':''}">${x.fixed||x.rep?'📌 ':''}${x.kind==='ex'?exE(x.ex)+' ':''}${esc(x.t)}<small>${fmtT(x.s)}–${fmtT(x.e)}</small>${x.td?`<button class="bx dk" data-act="bdone" data-id="${x.id}" aria-label="${x.done?'Not done':'Done'}">${x.done?'↺':'✓'}</button>`:''}<button class="bx del" data-act="bdel" data-id="${x.id}" aria-label="Delete ${esc(x.t)}">✕</button><span class="rs" aria-hidden="true"></span></div>`
     :`<div class="blk g" style="${st(p)}${seaSt(x.t)}">${sea(x.t)[0]} ${esc(x.t)}<small>${fmtT(x.s)}–${fmtT(x.e)}</small></div>`}).join('');
   if(d===t&&nh>=H0&&nh<H1)col+=`<div class="now" style="top:${(nh-H0)*HH}px"></div>`;
   $('dayv').innerHTML=`<div class="hrs" style="height:${H}px">${hrs}</div><div class="dcol" style="--h:${HH}px;height:${H}px" data-act="slot">${col}</div>`;
@@ -370,6 +428,25 @@ function overslept(){
   if(moved.length)p.push(`Moved ${moved.join(', ')}.`);if(shorter.length)p.push(`Shortened ${shorter.join(', ')}.`);
   if(tmr.length)p.push(`${tmr.join(', ')} can wait until tomorrow.`);if(kept.length)p.push(`${kept.join(', ')} stays put.`);if(missed.length)p.push(`You missed ${missed.join(', ')}.`);
   undoL=undo.length?undo:null;$('msgT').textContent=undo.length?`Replanned from ${fmtT(now)}. `+p.join(' '):'Nothing to move. You’re not late yet 🐢';$('undoBtn').hidden=!undoL;$('msg').hidden=false;save();
+}
+function exLog(){const o=[];
+  (D.exLog||[]).forEach(x=>o.push({...x,src:'log'}));
+  for(const[d,L] of Object.entries(D.days))(L.todo||[]).forEach(x=>{if(x.kind==='ex'&&x.done)o.push({d,t:x.t,ex:x.ex,min:x.min||30,src:'todo'})});
+  D.events.forEach(v=>{if(v.kind==='ex'&&v.done&&!v.rep)o.push({d:v.date,t:v.t,ex:v.ex,min:Math.round((v.e-v.s)*60),src:'tt'})});
+  return o.sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0)}
+function renderEx(t){
+  const L=exLog(),by={};L.forEach(x=>by[x.d]=(by[x.d]||0)+x.min);
+  const mon=d=>add(d,-((pd(d).getDay()+6)%7)),ws=mon(t),wk=L.filter(x=>x.d>=ws&&x.d<=t),wm=wk.reduce((a,x)=>a+x.min,0),g=D.exGoal||150;
+  $('exMin').textContent=wm;$('exGoalN').textContent=g;$('exBar').style.width=Math.min(100,wm/g*100)+'%';$('exCnt').textContent=wk.length;
+  $('exMon').textContent=L.filter(x=>x.d.slice(0,7)===t.slice(0,7)).reduce((a,x)=>a+x.min,0);$('exAll').textContent=L.length;
+  let st=0,d=by[t]?t:add(t,-1);while(by[d]){st++;d=add(d,-1)}$('exStreak').textContent=st?`🔥 ${st}-day streak`:'';
+  const wks=Array.from({length:12},(_,i)=>add(ws,(i-11)*7)),wv=wks.map(w=>L.filter(x=>x.d>=w&&x.d<add(w,7)).reduce((a,x)=>a+x.min,0)),mx=Math.max(g,...wv);
+  const gy=140-g/mx*120;
+  $('exChart').innerHTML=wks.map((w,i)=>{const v=wv[i],h=v?Math.max(4,v/mx*120):3,x=i*50+8;return `<rect class="${v?'':'z'} ${w===ws?'td':''}" x="${x}" y="${140-h}" width="34" height="${h}" rx="6"><title>Week of ${MON[pd(w).getMonth()]} ${pd(w).getDate()}: ${v} min</title></rect>${v?`<text x="${x+17}" y="${136-h}" text-anchor="middle" font-size="11" fill="#063a41">${v}</text>`:''}<text x="${x+17}" y="150" text-anchor="middle" font-size="10" fill="#4a7f86">${pd(w).getMonth()+1}/${pd(w).getDate()}</text>`}).join('')+`<line x1="0" x2="600" y1="${gy}" y2="${gy}" stroke="#f0b429" stroke-dasharray="4 4"/><text x="596" y="${gy-4}" text-anchor="end" font-size="10" fill="#b07c00">goal ${g}</text>`;
+  const ty={};L.forEach(x=>ty[x.ex||'Other']=(ty[x.ex||'Other']||0)+x.min);const tmx=Math.max(1,...Object.values(ty));
+  $('exTypes').innerHTML=Object.keys(ty).length?Object.entries(ty).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="exty"><span>${exE(k)} ${esc(k)}</span><i style="width:${v/tmx*100}%"></i><span class="sub">${v} min</span></div>`).join(''):'<p class="sub">Nothing yet.</p>';
+  const IN=['','🫧','🌊','🔥'];
+  $('exList').innerHTML=L.length?L.slice(0,60).map(x=>`<li class="it" style="font-size:14px"><span class="t">${exE(x.ex)} <b>${esc(x.t||x.ex)}</b> · ${x.min} min ${x.i?IN[x.i]:''}${x.n?` <span class="sub">${esc(x.n)}</span>`:''}${x.src!=='log'?' <span class="tag">from planner</span>':''}</span><span class="sub">${MON[pd(x.d).getMonth()]} ${pd(x.d).getDate()}</span>${x.src==='log'?`<button class="x" data-act="exdel" data-id="${x.id}" aria-label="Delete">✕</button>`:''}</li>`).join(''):'<li class="sub">Log a workout above, or tick a 🐬 Workout in the planner.</li>';
 }
 function renderWheel(){
   const W=D.wheel,n=AREAS.length,cx=150,cy=150,R=108;
@@ -421,12 +498,16 @@ document.addEventListener('click',e=>{
   if(a==='mood'){L.mood=L.mood===b.dataset.v?null:b.dataset.v;save()}
   if(a==='tdo'){S.todo[b.dataset.i].done=!S.todo[b.dataset.i].done;save()}
   if(a==='tdd'){S.todo.splice(b.dataset.i,1);save()}
+  if(a==='tab'){document.body.dataset.tab=b.dataset.v;document.querySelectorAll('[data-act=tab]').forEach(x=>x.setAttribute('aria-selected',x===b));try{localStorage.setItem(KEY+'-tab',b.dataset.v)}catch(e){}window.scrollTo(0,0)}
+  if(a==='exdel'){D.exLog=(D.exLog||[]).filter(x=>x.id!==b.dataset.id);save()}
+  if(a==='kind'){addKind=b.dataset.v;document.querySelectorAll('[data-act=kind]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('exRow').classList.toggle('on',addKind==='ex');$('todoIn').placeholder=addKind==='ex'?'Workout (e.g. 5 km run)':'Add a to-do'}
+  if(a==='exg'){D.exGoal=Math.max(30,Math.min(1200,(D.exGoal||150)+Number(b.dataset.v)));save()}
   if(a==='bdel'){D.events=D.events.filter(x=>x.id!==b.dataset.id);save()}
   if(a==='bdone'){const x=D.events.find(v=>v.id===b.dataset.id);if(x){x.done=!x.done;save()}}
   if(a==='sp'){const s=new Set(L.supp||[]),v=b.dataset.v;s.has(v)?s.delete(v):s.add(v);L.supp=[...s];save()}
   if(a==='spd'){D.supp.splice(b.dataset.i,1);save()}
   if(a==='cup'){const i=Number(b.dataset.i);L.cups=(L.cups||0)===i+1?i:i+1;save()}
-  if(a==='cupg'){D.cupGoal=Math.max(1,Math.min(15,(D.cupGoal||6)+Number(b.dataset.v)));save()}
+  if(a==='cupg'){D.cupGoal=Math.max(1,Math.min(20,(D.cupGoal||8)+Number(b.dataset.v)));save()}
   if(a==='mo'){mo+=Number(b.dataset.v);render()}
   if(a==='pick'){sel=b.dataset.d;render();$('dayv').scrollIntoView({behavior:'smooth',block:'start'})}
   if(a==='dnav'){const v=Number(b.dataset.v);sel=v?add(sel,v):today();const p=pd(sel),q=pd(today());mo=(p.getFullYear()-q.getFullYear())*12+p.getMonth()-q.getMonth();render()}
@@ -447,7 +528,14 @@ document.addEventListener('input',e=>{const el=e.target;
   if(el.dataset.ten){D.ten[el.dataset.ten].t=el.value;save()}
   if(el.id==='readGoal'&&Number(el.value)>0){D.readGoal=Number(el.value);save()}
 });
-$('todoAdd').addEventListener('submit',e=>{e.preventDefault();const v=$('todoIn').value.trim();if(!v)return;const L=day(sel);(L.todo||=[]).push({t:v,done:false});$('todoIn').value='';save()});
+$('todoAdd').addEventListener('submit',e=>{e.preventDefault();let v=$('todoIn').value.trim();const L=day(sel);
+  if(addKind==='ex'){const ex=$('exType').value;if(!v)v=ex;(L.todo||=[]).push({t:v,done:false,kind:'ex',ex,min:Math.max(5,Number($('exMinIn').value)||30)})}
+  else{if(!v)return;(L.todo||=[]).push({t:v,done:false})}
+  $('todoIn').value='';save()});
+$('exT').innerHTML=EXT.map(([k,e])=>`<option value="${k}">${e} ${k}</option>`).join('');$('exD').value=today();
+$('exForm').addEventListener('submit',e=>{e.preventDefault();const ex=$('exT').value;(D.exLog||=[]).push({id:uid(),d:$('exD').value||today(),t:ex,ex,min:Math.max(5,Number($('exM').value)||30),i:Number($('exI').value),n:$('exN').value.trim()});$('exN').value='';save()});
+try{const tb=localStorage.getItem(KEY+'-tab');if(tb==='ex'){document.body.dataset.tab='ex';document.querySelectorAll('[data-act=tab]').forEach(x=>x.setAttribute('aria-selected',x.dataset.v==='ex'))}}catch(e){}
+$('exType').innerHTML=EXT.map(([k,e])=>`<option value="${k}">${e} ${k}</option>`).join('');
 $('suppAdd').addEventListener('submit',e=>{e.preventDefault();const v=$('suppIn').value.trim();if(!v||D.supp.includes(v))return;D.supp.push(v);$('suppIn').value='';save()});
 
 $('evBack').addEventListener('click',()=>{const x=D.events.find(v=>v.id===editEv);if(!x)return;const d=x.rep?sel:x.date;(day(d).todo||=[]).push({t:x.t,done:false});D.events=D.events.filter(v=>v.id!==editEv);$('evForm').classList.remove('open');save()});
@@ -480,7 +568,8 @@ function endDrag(e,cancel){
   if(g.k==='todo'){g.g?.remove();document.querySelector('.dcol')?.classList.remove('over');
     if(cancel||!g.c)return;const L=day(sel),it=(L.todo||[])[g.i];if(!it)return;
     const s=Math.max(H0,Math.min(H1-.5,Math.floor((H0+(e.clientY-g.r.top)/HH)*4)/4));
-    D.events.push({id:uid(),t:it.t,s,e:s+.5,c:COLORS[1],rep:false,fixed:false,date:sel,wd:pd(sel).getDay(),td:1,done:!!it.done});
+    const ex=it.kind==='ex',len=ex?Math.max(.25,Math.round((it.min||30)/15)/4):.5,s2=Math.min(s,H1-len);
+    D.events.push({id:uid(),t:it.t,s:s2,e:s2+len,c:ex?EXC:COLORS[1],rep:false,fixed:false,date:sel,wd:pd(sel).getDay(),td:1,done:!!it.done,...(ex?{kind:'ex',ex:it.ex}:{})});
     L.todo.splice(g.i,1);save();return}
   if(cancel){render();return}
   if(g.ns!=null){if(g.ev.rep){}g.ev.s=g.ns;g.ev.e=g.ne;save()}
@@ -492,8 +581,8 @@ function rollover(){
   const t=today(),T=day(t);let n=0;T.todo||=[];
   for(const d of Object.keys(D.days)){if(d>=t)continue;const L=D.days[d];if(!L.todo||!L.todo.length)continue;
     const left=L.todo.filter(x=>!x.done);if(!left.length)continue;
-    left.forEach(x=>T.todo.push({t:x.t,done:false,from:x.from||d}));L.todo=L.todo.filter(x=>x.done);n+=left.length}
-  D.events=D.events.filter(ev=>{if(ev.td&&!ev.done&&!ev.rep&&ev.date<t){T.todo.push({t:ev.t,done:false,from:ev.date});n++;return false}return true});
+    left.forEach(x=>T.todo.push({...x,done:false,from:x.from||d}));L.todo=L.todo.filter(x=>x.done);n+=left.length}
+  D.events=D.events.filter(ev=>{if(ev.td&&!ev.done&&!ev.rep&&ev.date<t){T.todo.push({t:ev.t,done:false,from:ev.date,...(ev.kind==='ex'?{kind:'ex',ex:ev.ex,min:Math.round((ev.e-ev.s)*60)}:{})});n++;return false}return true});
   if(n){save();$('msgT').textContent=`↪ ${n} unfinished to-do${n>1?'s':''} moved to today.`;$('undoBtn').hidden=true;$('msg').hidden=false}
 }
 function fmtAt(d){return `${MON[d.getMonth()]} ${d.getDate()}, ${d.getHours()%12||12}:${pad(d.getMinutes())} ${d.getHours()<12?'AM':'PM'}`}
