@@ -127,7 +127,13 @@ textarea.field{min-height:70px;font-size:13px;resize:vertical}
 .tabs{display:flex;gap:6px;background:rgba(255,255,255,.35);padding:4px;border-radius:999px;backdrop-filter:blur(8px)}
 .tabs button{min-height:36px;padding:0 16px;border-radius:999px;background:transparent;font-weight:600}
 .tabs button[aria-selected=true]{background:linear-gradient(180deg,#fff,#d8f6f7);box-shadow:0 2px 8px rgba(6,58,65,.15)}
-body[data-tab=ex] .pv{display:none}body:not([data-tab=ex]) .wv{display:none}
+body[data-tab=ex] .pv,body[data-tab=hv] .pv{display:none}body:not([data-tab=ex]) .wv{display:none}body:not([data-tab=hv]) .hv{display:none}
+.hv{grid-column:1/-1;display:grid;gap:14px;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}.hv .hist{grid-column:1/-1}
+.hrow{display:grid;grid-template-columns:8.5em minmax(0,1fr) 5em;gap:8px;align-items:center;margin:6px 0;font-size:13px}
+.hcells{display:grid;grid-template-columns:repeat(30,minmax(0,1fr));gap:2px;align-items:end;height:34px}
+.hcells button{padding:0;min-height:0;border-radius:3px;background:var(--c,#5fbfc8);opacity:var(--o,1)}.hcells button.z{background:rgba(6,58,65,.08);height:4px!important}
+.hcells span{text-align:center;font-size:13px;line-height:34px}
+@media(max-width:1100px){.hv{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}@media(max-width:760px){.hv{grid-template-columns:minmax(0,1fr)}}
 .wv{grid-column:1/-1;display:grid;gap:14px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .exstats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .exstats>div{background:rgba(255,255,255,.4);border-radius:14px;padding:10px 12px}
@@ -166,27 +172,22 @@ body[data-tab=ex] .pv{display:none}body:not([data-tab=ex]) .wv{display:none}
 <div class="wrap">
   <header class="top">
     <div><h1>2027</h1><p class="sub" id="today"></p></div>
-    <nav class="tabs" role="tablist" aria-label="Pages"><button role="tab" data-act="tab" data-v="pl" aria-selected="true">🦈 Planner</button><button role="tab" data-act="tab" data-v="ex" aria-selected="false">🐬 Workout</button></nav>
+    <nav class="tabs" role="tablist" aria-label="Pages"><button role="tab" data-act="tab" data-v="pl" aria-selected="true">🦈 Planner</button><button role="tab" data-act="tab" data-v="hv" aria-selected="false">💧 Health</button><button role="tab" data-act="tab" data-v="ex" aria-selected="false">🐬 Workout</button></nav>
     <div class="row"><span class="pill" id="dday"></span><span class="status" id="status"></span></div>
   </header>
 
   <!-- LEFT -->
   <div class="col pv">
-    <section class="glass" aria-labelledby="sl-h">
-      <div class="hd"><h2 id="sl-h">😴 Sleep</h2><span><b class="big" id="sleepN">7</b> h</span></div>
-      <svg class="gauge" id="gauge" viewBox="0 0 220 130" role="img" aria-label="Sleep gauge"></svg>
-      <div class="row" style="justify-content:center"><button class="rnd" data-act="sleep" data-v="-0.5" aria-label="30 min less">−</button><button class="rnd" data-act="sleep" data-v="0.5" aria-label="30 min more">+</button></div>
-    </section>
-    <section class="glass" aria-labelledby="rd-h">
-      <div class="hd"><h2 id="rd-h">📖 Reading</h2><span class="sub" id="rdTotal"></span></div>
-      <div class="ctr"><button class="rnd" data-act="read" data-v="-1" aria-label="One page less">−</button><b class="big" id="readN">0</b><button class="rnd" data-act="read" data-v="1" aria-label="One page more">+</button></div>
-      <div class="prog"><span id="readBar"></span></div>
-      <div class="row" style="justify-content:center;margin-top:6px;font-size:13px;color:var(--soft)">Today’s goal <input class="field" id="readGoal" type="number" min="1" max="500" style="width:72px;min-height:32px;padding:2px 8px;text-align:center" aria-label="Pages goal for today"> pages</div>
-    </section>
-    <section class="glass" aria-labelledby="md-h">
-      <div class="hd"><h2 id="md-h">🫧 Mood today</h2></div>
-      <div class="mood" id="mood"></div>
-    </section>
+    <section class="glass" aria-labelledby="wh-h">
+        <div class="hd"><h2 id="wh-h">🐢 Life wheel</h2></div>
+        <svg class="wheel" id="wheel" viewBox="0 0 300 300" role="img" aria-label="Life wheel"></svg>
+        <p class="sub" id="wheelLow" style="text-align:center"></p>
+        <details><summary>Change scores</summary><div class="list" id="wheelIn" style="gap:6px"></div></details>
+      </section>
+    <section class="glass" aria-labelledby="tn-h">
+        <div class="hd"><h2 id="tn-h">✨ 2027 Top 10</h2><span class="sub" id="tenN"></span></div>
+        <ol class="list ten" id="ten"></ol>
+      </section>
   </div>
 
   <!-- CENTER -->
@@ -226,32 +227,10 @@ body[data-tab=ex] .pv{display:none}body:not([data-tab=ex]) .wv{display:none}
         <div class="row" style="margin-left:auto"><button type="button" class="btn g" id="evBack">↩ To-do</button><button type="button" class="btn g" id="evDel" style="color:#b3122a">Delete</button><button type="button" class="btn g" id="evX">Close</button><button class="btn">Save</button></div>
       </form>
     </section>
-    <div class="mid2">
-      <section class="glass" aria-labelledby="wh-h">
-        <div class="hd"><h2 id="wh-h">🐢 Life wheel</h2></div>
-        <svg class="wheel" id="wheel" viewBox="0 0 300 300" role="img" aria-label="Life wheel"></svg>
-        <p class="sub" id="wheelLow" style="text-align:center"></p>
-        <details><summary>Change scores</summary><div class="list" id="wheelIn" style="gap:6px"></div></details>
-      </section>
-      <section class="glass" aria-labelledby="tn-h">
-        <div class="hd"><h2 id="tn-h">✨ 2027 Top 10</h2><span class="sub" id="tenN"></span></div>
-        <ol class="list ten" id="ten"></ol>
-      </section>
-    </div>
   </div>
 
   <!-- RIGHT -->
   <div class="col pv">
-    <section class="glass" aria-labelledby="sp-h">
-      <div class="hd"><h2 id="sp-h">💊 Supplements</h2></div>
-      <ul class="list" id="supp"></ul>
-      <form class="add" id="suppAdd"><input class="field" id="suppIn" placeholder="Add a supplement" aria-label="Add a supplement" autocomplete="off"><button class="btn g">Add</button></form>
-    </section>
-    <section class="glass" aria-labelledby="wt-h">
-      <div class="hd"><h2 id="wt-h">💧 Water</h2><span><b class="big" id="cupN">0</b> / <span id="cupG"></span> L</span></div>
-      <div class="cups" id="cups"></div><p class="sub" style="margin:6px 0 0">One cup = 250 ml · 2 cups = one 500 ml bottle</p>
-      <div class="row" style="margin-top:8px;font-size:13px;color:var(--soft)">Goal <button class="x" data-act="cupg" data-v="-1" aria-label="One cup less">−</button><button class="x" data-act="cupg" data-v="1" aria-label="One cup more">+</button></div>
-    </section>
     <section class="glass" aria-labelledby="mv-h">
       <div id="gsBox"><div class="hd"><h2 id="gs-h">🌊 Google Calendar sync</h2></div>
       <p class="sub" style="margin:0 0 8px">Paste your calendar link once. New events then show up by themselves.</p>
@@ -262,6 +241,45 @@ body[data-tab=ex] .pv{display:none}body:not([data-tab=ex]) .wv{display:none}
       <p class="sub" style="margin:0 0 8px">What you write stays on this device. Copy all, then paste it into Import on another device to move everything over.</p>
       <div class="row"><button class="btn g" data-act="copy">Copy all</button><button class="btn g" data-act="openimp">Import</button></div>
       <div id="mvBox" hidden style="margin-top:8px"><textarea class="field" id="mvTxt" aria-label="Data to move"></textarea><div class="row" style="margin-top:6px"><button class="btn" data-act="imp" id="impBtn">Import this</button><span class="status" id="mvMsg"></span></div></div>
+    </section>
+  </div>
+  <!-- HEALTH PAGE -->
+  <div class="hv">
+    <div class="col">
+    <section class="glass" aria-labelledby="sl-h">
+      <div class="hd"><h2 id="sl-h">😴 Sleep</h2><span><b class="big" id="sleepN">7</b> h</span></div>
+      <svg class="gauge" id="gauge" viewBox="0 0 220 130" role="img" aria-label="Sleep gauge"></svg>
+      <div class="row" style="justify-content:center"><button class="rnd" data-act="sleep" data-v="-0.5" aria-label="30 min less">−</button><button class="rnd" data-act="sleep" data-v="0.5" aria-label="30 min more">+</button></div>
+    </section>
+    <section class="glass" aria-labelledby="md-h">
+      <div class="hd"><h2 id="md-h">🫧 Mood today</h2></div>
+      <div class="mood" id="mood"></div>
+    </section>
+    </div>
+    <div class="col">
+    <section class="glass" aria-labelledby="wt-h">
+      <div class="hd"><h2 id="wt-h">💧 Water</h2><span><b class="big" id="cupN">0</b> / <span id="cupG"></span> L</span></div>
+      <div class="cups" id="cups"></div><p class="sub" style="margin:6px 0 0">One cup = 250 ml · 2 cups = one 500 ml bottle</p>
+      <div class="row" style="margin-top:8px;font-size:13px;color:var(--soft)">Goal <button class="x" data-act="cupg" data-v="-1" aria-label="One cup less">−</button><button class="x" data-act="cupg" data-v="1" aria-label="One cup more">+</button></div>
+    </section>
+    <section class="glass" aria-labelledby="rd-h">
+      <div class="hd"><h2 id="rd-h">📖 Reading</h2><span class="sub" id="rdTotal"></span></div>
+      <div class="ctr"><button class="rnd" data-act="read" data-v="-1" aria-label="One page less">−</button><b class="big" id="readN">0</b><button class="rnd" data-act="read" data-v="1" aria-label="One page more">+</button></div>
+      <div class="prog"><span id="readBar"></span></div>
+      <div class="row" style="justify-content:center;margin-top:6px;font-size:13px;color:var(--soft)">Today’s goal <input class="field" id="readGoal" type="number" min="1" max="500" style="width:72px;min-height:32px;padding:2px 8px;text-align:center" aria-label="Pages goal for today"> pages</div>
+    </section>
+    </div>
+    <div class="col">
+    <section class="glass" aria-labelledby="sp-h">
+      <div class="hd"><h2 id="sp-h">💊 Supplements</h2></div>
+      <ul class="list" id="supp"></ul>
+      <form class="add" id="suppAdd"><input class="field" id="suppIn" placeholder="Add a supplement" aria-label="Add a supplement" autocomplete="off"><button class="btn g">Add</button></form>
+    </section>
+    </div>
+    <section class="glass hist" aria-labelledby="hh-h">
+      <div class="hd"><h2 id="hh-h">📊 Last 30 days</h2><span class="sub">tap a day to see it</span></div>
+      <div id="hHist"></div>
+      <p class="sub" id="hDay" style="margin:10px 0 0"></p>
     </section>
   </div>
   <!-- WORKOUT PAGE -->
@@ -354,7 +372,7 @@ function render(){
   // water
   const c=L.cups||0,cg=D.cupGoal||8;$('cupN').textContent=c/4;$('cupG').textContent=cg/4;
   $('cups').innerHTML=Array.from({length:Math.max(cg,c)},(_,i)=>`<button class="cup ${i<c?'on':''}" data-act="cup" data-i="${i}" aria-label="Cup ${i+1}, 250 ml"></button>`).join('');
-  renderTT(t);renderWheel();renderTen();renderEx(t);showSave();
+  renderTT(t);renderWheel();renderTen();renderEx(t);renderHist(t);showSave();
 }
 function drawGauge(v){
   const cx=110,cy=115,r=88,a=x=>Math.PI*(1-x/12),p=x=>[cx+r*Math.cos(a(x)),cy-r*Math.sin(a(x))];
@@ -436,6 +454,20 @@ function exLog(){const o=[];
   for(const[d,L] of Object.entries(D.days))(L.todo||[]).forEach(x=>{if(x.kind==='ex'&&x.done)o.push({d,t:x.t,ex:x.ex,min:x.min||30,src:'todo'})});
   D.events.forEach(v=>{if(v.kind==='ex'&&v.done&&!v.rep)o.push({d:v.date,t:v.t,ex:v.ex,min:Math.round((v.e-v.s)*60),src:'tt'})});
   return o.sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0)}
+function renderHist(t){
+  const days=Array.from({length:30},(_,i)=>add(t,i-29)),g=d=>D.days[d]||{};
+  const bars=(f,mx,c)=>days.map(d=>{const v=f(g(d));return v?`<button data-act="hday" data-v="${d}" style="height:${Math.max(12,Math.min(100,v/mx*100))}%;--c:${c}" aria-label="${d}: ${v}"></button>`:`<button class="z" data-act="hday" data-v="${d}" aria-label="${d}: none"></button>`}).join('');
+  const avg=(f,k)=>{const v=days.map(d=>f(g(d))).filter(x=>x);return v.length?`${k(v.reduce((a,b)=>a+b,0)/v.length)}`:'–'};
+  const ns=D.supp.length||1;
+  $('hHist').innerHTML=
+   `<div class="hrow"><span>😴 Sleep</span><div class="hcells">${bars(L=>L.sleep,12,'#a98ee0')}</div><span class="sub">avg ${avg(L=>L.sleep,v=>v.toFixed(1)+' h')}</span></div>`+
+   `<div class="hrow"><span>💧 Water</span><div class="hcells">${bars(L=>L.cups,D.cupGoal||8,'#5cb8de')}</div><span class="sub">avg ${avg(L=>L.cups,v=>(v/4).toFixed(1)+' L')}</span></div>`+
+   `<div class="hrow"><span>📖 Reading</span><div class="hcells">${bars(L=>L.read,Math.max(D.readGoal||20,...days.map(d=>g(d).read||0)),'#5fbfc8')}</div><span class="sub">${days.reduce((a,d)=>a+(g(d).read||0),0)} pages</span></div>`+
+   `<div class="hrow"><span>💊 Supplements</span><div class="hcells">${bars(L=>(L.supp||[]).length,ns,'#f5c84c')}</div><span class="sub">${days.filter(d=>(g(d).supp||[]).length>=ns).length} full days</span></div>`+
+   `<div class="hrow"><span>🫧 Mood</span><div class="hcells">${days.map(d=>`<span title="${d}">${g(d).mood||'·'}</span>`).join('')}</div><span></span></div>`+
+   `<div class="hrow"><span></span><div class="hcells" style="height:auto">${days.map((d,i)=>`<span class="sub" style="font-size:9px;line-height:1">${i%5===4||i===29?pd(d).getDate():''}</span>`).join('')}</div><span></span></div>`;
+  const hd=window._hday;if(hd){const L=g(hd);$('hDay').innerHTML=`<b>${MON[pd(hd).getMonth()]} ${pd(hd).getDate()}</b> · 😴 ${L.sleep??'–'} h · 💧 ${L.cups?(L.cups/4)+' L':'–'} · 📖 ${L.read||0} p · 💊 ${(L.supp||[]).length?esc((L.supp||[]).join(', ')):'–'} · ${L.mood||''}`}
+}
 function renderEx(t){
   const L=exLog(),by={};L.forEach(x=>by[x.d]=(by[x.d]||0)+x.min);
   const mon=d=>add(d,-((pd(d).getDay()+6)%7)),ws=mon(t),wk=L.filter(x=>x.d>=ws&&x.d<=t),wm=wk.reduce((a,x)=>a+x.min,0),g=D.exGoal||150;
@@ -501,6 +533,7 @@ document.addEventListener('click',e=>{
   if(a==='tdo'){S.todo[b.dataset.i].done=!S.todo[b.dataset.i].done;save()}
   if(a==='tdd'){S.todo.splice(b.dataset.i,1);save()}
   if(a==='tab'){document.body.dataset.tab=b.dataset.v;document.querySelectorAll('[data-act=tab]').forEach(x=>x.setAttribute('aria-selected',x===b));try{localStorage.setItem(KEY+'-tab',b.dataset.v)}catch(e){}window.scrollTo(0,0)}
+  if(a==='hday'){window._hday=b.dataset.v;render()}
   if(a==='exdel'){D.exLog=(D.exLog||[]).filter(x=>x.id!==b.dataset.id);save()}
   if(a==='kind'){addKind=b.dataset.v;document.querySelectorAll('[data-act=kind]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('exRow').classList.toggle('on',addKind==='ex');$('todoIn').placeholder=addKind==='ex'?'Workout (e.g. 5 km run)':'Add a to-do'}
   if(a==='exg'){D.exGoal=Math.max(30,Math.min(1200,(D.exGoal||150)+Number(b.dataset.v)));save()}
@@ -536,7 +569,7 @@ $('todoAdd').addEventListener('submit',e=>{e.preventDefault();let v=$('todoIn').
   $('todoIn').value='';save()});
 $('exT').innerHTML=EXT.map(([k,e])=>`<option value="${k}">${e} ${k}</option>`).join('');$('exD').value=today();
 $('exForm').addEventListener('submit',e=>{e.preventDefault();const ex=$('exT').value;(D.exLog||=[]).push({id:uid(),d:$('exD').value||today(),t:ex,ex,min:Math.max(5,Number($('exM').value)||30),i:Number($('exI').value),n:$('exN').value.trim()});$('exN').value='';save()});
-try{const tb=localStorage.getItem(KEY+'-tab');if(tb==='ex'){document.body.dataset.tab='ex';document.querySelectorAll('[data-act=tab]').forEach(x=>x.setAttribute('aria-selected',x.dataset.v==='ex'))}}catch(e){}
+try{const tb=localStorage.getItem(KEY+'-tab');if(tb==='ex'||tb==='hv'){document.body.dataset.tab=tb;document.querySelectorAll('[data-act=tab]').forEach(x=>x.setAttribute('aria-selected',x.dataset.v===tb))}}catch(e){}
 $('exType').innerHTML=EXT.map(([k,e])=>`<option value="${k}">${e} ${k}</option>`).join('');
 $('suppAdd').addEventListener('submit',e=>{e.preventDefault();const v=$('suppIn').value.trim();if(!v||D.supp.includes(v))return;D.supp.push(v);$('suppIn').value='';save()});
 
