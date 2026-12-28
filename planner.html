@@ -138,6 +138,7 @@ body[data-tab=ex] .pv,body[data-tab=hv] .pv{display:none}body:not([data-tab=ex])
 .exstats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .exstats>div{background:rgba(255,255,255,.4);border-radius:14px;padding:10px 12px}
 .exform{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.exform .field{width:auto;flex:1;min-width:110px}
+.wtag{font-size:12px;padding:2px 4px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.6);margin-left:4px}
 .exty{display:grid;grid-template-columns:7.5em minmax(0,1fr) 4.5em;gap:8px;align-items:center;font-size:13px;margin:4px 0}
 .exty i{display:block;height:10px;border-radius:6px;background:linear-gradient(90deg,#ffe08a,#f0b429)}
 @media(max-width:760px){.wv{grid-template-columns:minmax(0,1fr)}}
@@ -450,7 +451,7 @@ function overslept(){
 }
 function exLog(){const o=[];
   (D.exLog||[]).forEach(x=>o.push({...x,src:'log'}));
-  (GBOOT.health||[]).forEach(x=>o.push({d:x.d,t:x.t,ex:exMap(x.t),min:x.min,kcal:x.kcal,src:'watch'}));
+  (GBOOT.health||[]).forEach(x=>{const tg=(D.wTag||{})[x.at];o.push({d:x.d,at:x.at,t:tg||(x.t==='Exercise'?'Watch exercise':x.t),ex:tg||exMap(x.t),min:x.min,kcal:x.kcal,src:'watch'})});
   for(const[d,L] of Object.entries(D.days))(L.todo||[]).forEach(x=>{if(x.kind==='ex'&&x.done)o.push({d,t:x.t,ex:x.ex,min:x.min||30,src:'todo'})});
   D.events.forEach(v=>{if(v.kind==='ex'&&v.done&&!v.rep)o.push({d:v.date,t:v.t,ex:v.ex,min:Math.round((v.e-v.s)*60),src:'tt'})});
   return o.sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0)}
@@ -480,7 +481,7 @@ function renderEx(t){
   const ty={};L.forEach(x=>ty[x.ex||'Other']=(ty[x.ex||'Other']||0)+x.min);const tmx=Math.max(1,...Object.values(ty));
   $('exTypes').innerHTML=Object.keys(ty).length?Object.entries(ty).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="exty"><span>${exE(k)} ${esc(k)}</span><i style="width:${v/tmx*100}%"></i><span class="sub">${v} min</span></div>`).join(''):'<p class="sub">Nothing yet.</p>';
   const IN=['','🫧','🌊','🔥'];
-  $('exList').innerHTML=L.length?L.slice(0,60).map(x=>`<li class="it" style="font-size:14px"><span class="t">${exE(x.ex)} <b>${esc(x.t||x.ex)}</b> · ${x.min} min ${x.i?IN[x.i]:''}${x.n?` <span class="sub">${esc(x.n)}</span>`:''}${x.kcal?` · ${x.kcal} kcal`:''}${x.src==='watch'?' <span class="tag">⌚ Watch</span>':x.src!=='log'?' <span class="tag">from planner</span>':''}</span><span class="sub">${MON[pd(x.d).getMonth()]} ${pd(x.d).getDate()}</span>${x.src==='log'?`<button class="x" data-act="exdel" data-id="${x.id}" aria-label="Delete">✕</button>`:''}</li>`).join(''):'<li class="sub">Log a workout above, or tick a 🐬 Workout in the planner.</li>';
+  $('exList').innerHTML=L.length?L.slice(0,60).map(x=>`<li class="it" style="font-size:14px"><span class="t">${exE(x.ex)} <b>${esc(x.t||x.ex)}</b> · ${x.min} min ${x.i?IN[x.i]:''}${x.n?` <span class="sub">${esc(x.n)}</span>`:''}${x.kcal?` · ${x.kcal} kcal`:''}${x.src==='watch'?` <span class="tag">⌚ Watch</span> <select class="wtag" data-at="${esc(x.at)}" aria-label="Workout type"><option value="">type…</option>${EXT.map(([k,e])=>`<option value="${k}" ${(D.wTag||{})[x.at]===k?'selected':''}>${e} ${k}</option>`).join('')}</select>`:x.src!=='log'?' <span class="tag">from planner</span>':''}</span><span class="sub">${MON[pd(x.d).getMonth()]} ${pd(x.d).getDate()}</span>${x.src==='log'?`<button class="x" data-act="exdel" data-id="${x.id}" aria-label="Delete">✕</button>`:''}</li>`).join(''):'<li class="sub">Log a workout above, or tick a 🐬 Workout in the planner.</li>';
 }
 function renderWheel(){
   const W=D.wheel,n=AREAS.length,cx=150,cy=150,R=108;
@@ -568,6 +569,7 @@ $('todoAdd').addEventListener('submit',e=>{e.preventDefault();let v=$('todoIn').
   else{if(!v)return;(L.todo||=[]).push({t:v,done:false})}
   $('todoIn').value='';save()});
 $('exT').innerHTML=EXT.map(([k,e])=>`<option value="${k}">${e} ${k}</option>`).join('');$('exD').value=today();
+document.addEventListener('change',e=>{const el=e.target;if(!el.classList||!el.classList.contains('wtag'))return;D.wTag||={};if(el.value)D.wTag[el.dataset.at]=el.value;else delete D.wTag[el.dataset.at];save()});
 $('exForm').addEventListener('submit',e=>{e.preventDefault();const ex=$('exT').value;(D.exLog||=[]).push({id:uid(),d:$('exD').value||today(),t:ex,ex,min:Math.max(5,Number($('exM').value)||30),i:Number($('exI').value),n:$('exN').value.trim()});$('exN').value='';save()});
 try{const tb=localStorage.getItem(KEY+'-tab');if(tb==='ex'||tb==='hv'){document.body.dataset.tab=tb;document.querySelectorAll('[data-act=tab]').forEach(x=>x.setAttribute('aria-selected',x.dataset.v===tb))}}catch(e){}
 $('exType').innerHTML=EXT.map(([k,e])=>`<option value="${k}">${e} ${k}</option>`).join('');
